@@ -10,6 +10,8 @@ interface SelectBoxProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   error?: string;
   fullWidth?: boolean;
   options: Array<{ value: string; label: string }>;
+  /** Set to false when the field always has a valid value selected (e.g. a month/year picker). */
+  includeBlankOption?: boolean;
 }
 
 export function SelectBox({
@@ -17,8 +19,13 @@ export function SelectBox({
   error,
   fullWidth = false,
   options,
+  id,
+  includeBlankOption = true,
   ...props
 }: SelectBoxProps) {
+  const generatedId = React.useId();
+  const selectId = id ?? generatedId;
+
   const containerStyle: React.CSSProperties = {
     display: "flex",
     flexDirection: "column",
@@ -52,9 +59,13 @@ export function SelectBox({
 
   return (
     <div style={containerStyle}>
-      {label && <label style={labelStyle}>{label}</label>}
-      <select style={selectStyle} {...props}>
-        <option value="">Select...</option>
+      {label && (
+        <label htmlFor={selectId} style={labelStyle}>
+          {label}
+        </label>
+      )}
+      <select id={selectId} style={selectStyle} {...props}>
+        {includeBlankOption && <option value="">Select...</option>}
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}

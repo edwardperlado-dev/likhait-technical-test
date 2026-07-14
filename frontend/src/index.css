@@ -1,0 +1,281 @@
+/**
+ * Global stylesheet.
+ *
+ * Most of the app is still styled with inline `style={{}}` objects — this
+ * file owns only the elements listed below, and for each one it owns ALL of
+ * that element's visual styling (not just the hover/focus/media-only
+ * properties), so a given element's look is never split between its .tsx
+ * file and this one. Everything else keeps its styling fully inline.
+ * Color values reference CSS custom properties bootstrapped from
+ * constants/colors.ts (see utils/cssVariables.ts) so this file never
+ * duplicates a hex value.
+ */
+
+:focus-visible {
+  outline: 2px solid var(--color-primary-p05, #2864f0);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Sidebar */
+
+.sidebar {
+  width: 360px;
+}
+
+.sidebar--collapsed {
+  width: 80px;
+}
+
+.sidebar[data-collapsed="true"] .sidebar-logo-text,
+.sidebar[data-collapsed="true"] .sidebar-nav-text {
+  display: none;
+}
+
+.sidebar-toggle-btn:hover {
+  background: var(--color-secondary-s02);
+}
+
+.sidebar-nav-item[data-active="true"] {
+  background: var(--color-primary-p03);
+}
+
+.sidebar-nav-item:hover:not([data-active="true"]) {
+  background: var(--color-primary-p02);
+}
+
+.app-main {
+  margin-left: 360px;
+  min-width: 0;
+}
+
+.app-main--collapsed {
+  margin-left: 80px;
+}
+
+/* Month/year prev-next arrow buttons */
+
+.period-nav-btn:hover {
+  background: var(--color-secondary-s02);
+  border-color: var(--color-secondary-s05);
+}
+
+.period-navigator {
+  min-width: 0;
+}
+
+.period-navigator-label {
+  min-width: 180px;
+  font-size: 24px;
+}
+
+/* Category breakdown */
+
+.category-toggle-btn:hover {
+  background: var(--color-secondary-s04);
+  color: var(--color-secondary-s10);
+}
+
+.category-item:hover {
+  background: var(--color-secondary-s02);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.category-total,
+.category-item {
+  padding: 16px 24px;
+}
+
+.category-item-icon {
+  width: 48px;
+  height: 48px;
+  font-size: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.category-item-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.category-item-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-secondary-s10);
+  overflow-wrap: break-word;
+}
+
+.category-item-amount {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-secondary-s10);
+  flex-shrink: 0;
+}
+
+/* Buttons (vibes/Button.tsx) */
+
+.vibes-btn--primary {
+  background-color: var(--color-primary-p06);
+}
+.vibes-btn--primary:hover:not(:disabled) {
+  background-color: var(--color-primary-p07);
+}
+
+.vibes-btn--secondary {
+  background-color: var(--color-secondary-s02);
+}
+.vibes-btn--secondary:hover:not(:disabled) {
+  background-color: var(--color-secondary-s03);
+}
+
+.vibes-btn--danger {
+  background-color: var(--color-danger);
+}
+.vibes-btn--danger:hover:not(:disabled) {
+  background-color: var(--color-red-re07);
+}
+
+.vibes-btn--success {
+  background-color: var(--color-success);
+}
+.vibes-btn--success:hover:not(:disabled) {
+  background-color: var(--color-green-gr07);
+}
+
+/* Quick add button */
+
+.quick-add-btn:hover {
+  transform: scale(1.1);
+}
+
+/* Modal / Toast close buttons */
+
+.modal-close-btn:hover,
+.toast-close-btn:hover {
+  background: var(--color-secondary-s02);
+}
+
+.modal-card {
+  padding: 1.5rem;
+}
+
+/* History page */
+
+.history-page {
+  padding: 48px 64px;
+  overflow-x: hidden;
+}
+
+.history-header,
+.history-filters,
+.history-filters-right {
+  flex-wrap: wrap;
+}
+
+.history-filters {
+  align-items: center;
+  padding: 16px 24px;
+}
+
+.history-filters-right {
+  min-width: 0;
+}
+
+.history-title {
+  font-size: 40px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .history-page {
+    padding: 24px 16px;
+  }
+  .sidebar {
+    width: 80px;
+  }
+  .sidebar .sidebar-logo-text,
+  .sidebar .sidebar-nav-text {
+    display: none;
+  }
+  .app-main {
+    margin-left: 80px;
+  }
+  .history-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .history-title {
+    font-size: 28px;
+  }
+  .category-item-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 22px;
+    border-radius: 8px;
+  }
+  .history-filters,
+  .category-total,
+  .category-item {
+    padding: 12px 16px;
+  }
+  .category-item-body {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  .modal-card {
+    padding: 1rem;
+  }
+  .category-item-name {
+    font-size: 16px;
+  }
+  .category-item-amount {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .period-navigator-label {
+    min-width: 0;
+    font-size: 18px;
+  }
+  .history-title {
+    font-size: 24px;
+  }
+  .history-filters,
+  .category-total,
+  .category-item {
+    padding: 8px 10px;
+  }
+  .category-item-body {
+    gap: 2px;
+  }
+  .category-item-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+  .category-item-name {
+    font-size: 15px;
+  }
+  .category-item-amount {
+    font-size: 18px;
+  }
+}

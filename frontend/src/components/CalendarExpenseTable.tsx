@@ -7,7 +7,7 @@ import { Expense, ExpenseFormData } from "../types";
 import { formatCurrency, formatDate } from "../utils/expenseUtils";
 import { getCategoryEmoji } from "../constants/categoryEmojis";
 import { COLORS } from "../constants/colors";
-import { Button, Modal, Pagination } from "../vibes";
+import { Button, Modal, Pagination, useToast } from "../vibes";
 import { ExpenseForm } from "./ExpenseForm.tsx";
 import { deleteExpense, updateExpense } from "../services/api";
 
@@ -22,6 +22,7 @@ export function CalendarExpenseTable({
   expenses,
   onExpenseUpdated,
 }: CalendarExpenseTableProps) {
+  const { showError, showSuccess } = useToast();
   const [currentPage, setCurrentPage] = useState(1);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -50,9 +51,10 @@ export function CalendarExpenseTable({
       setIsDeleteModalOpen(false);
       setDeletingExpense(null);
       onExpenseUpdated();
+      showSuccess("Expense deleted successfully.");
     } catch (error) {
       console.error("Failed to delete expense:", error);
-      alert("Failed to delete expense");
+      showError("Failed to delete expense. Please try again.");
     }
   };
 
@@ -63,19 +65,25 @@ export function CalendarExpenseTable({
       setIsEditModalOpen(false);
       setEditingExpense(null);
       onExpenseUpdated();
+      showSuccess("Expense updated successfully.");
     } catch (error) {
       console.error("Failed to update expense:", error);
+      showError("Failed to update expense. Please try again.");
       throw error;
     }
   };
 
+  const tableWrapperStyle: React.CSSProperties = {
+    overflowX: "auto",
+    borderRadius: "0.5rem",
+    border: `1px solid ${COLORS.border}`,
+    backgroundColor: COLORS.background.main,
+  };
+
   const tableStyle: React.CSSProperties = {
     width: "100%",
+    minWidth: "600px",
     borderCollapse: "collapse",
-    backgroundColor: COLORS.background.main,
-    borderRadius: "0.5rem",
-    overflow: "hidden",
-    border: `1px solid ${COLORS.border}`,
   };
 
   const theadStyle: React.CSSProperties = {
@@ -109,7 +117,7 @@ export function CalendarExpenseTable({
 
   if (expenses.length === 0) {
     return (
-      <div style={tableStyle}>
+      <div style={tableWrapperStyle}>
         <div style={emptyStyle}>
           No expenses found. Add your first expense to get started!
         </div>
@@ -119,58 +127,60 @@ export function CalendarExpenseTable({
 
   return (
     <>
-      <table style={tableStyle}>
-        <thead style={theadStyle}>
-          <tr>
-            <th style={thStyle}>Date</th>
-            <th style={thStyle}>Description</th>
-            <th style={thStyle}>Category</th>
-            <th style={thStyle}>Amount</th>
-            <th style={{ ...thStyle, textAlign: "center" }}>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {currentExpenses.map((expense) => (
-            <tr key={expense.id}>
-              <td style={tdStyle}>{formatDate(new Date(expense.date))}</td>
-              <td style={tdStyle}>{expense.description}</td>
-              <td style={tdStyle}>
-                <span
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.5rem",
-                  }}
-                >
-                  <span>{getCategoryEmoji(expense.category)}</span>
-                  <span>{expense.category}</span>
-                </span>
-              </td>
-              <td style={{ ...tdStyle, textAlign: "left", fontWeight: 600 }}>
-                {formatCurrency(expense.amount)}
-              </td>
-              <td style={{ ...tdStyle, textAlign: "center" }}>
-                <div style={actionButtonsStyle}>
-                  <Button
-                    variant="secondary"
-                    size="small"
-                    onClick={() => handleEdit(expense)}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    variant="danger"
-                    size="small"
-                    onClick={() => handleDelete(expense)}
-                  >
-                    Delete
-                  </Button>
-                </div>
-              </td>
+      <div style={tableWrapperStyle}>
+        <table style={tableStyle}>
+          <thead style={theadStyle}>
+            <tr>
+              <th style={thStyle}>Date</th>
+              <th style={thStyle}>Description</th>
+              <th style={thStyle}>Category</th>
+              <th style={thStyle}>Amount</th>
+              <th style={{ ...thStyle, textAlign: "center" }}>Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {currentExpenses.map((expense) => (
+              <tr key={expense.id}>
+                <td style={tdStyle}>{formatDate(new Date(expense.date))}</td>
+                <td style={tdStyle}>{expense.description}</td>
+                <td style={tdStyle}>
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "0.5rem",
+                    }}
+                  >
+                    <span>{getCategoryEmoji(expense.category)}</span>
+                    <span>{expense.category}</span>
+                  </span>
+                </td>
+                <td style={{ ...tdStyle, textAlign: "left", fontWeight: 600 }}>
+                  {formatCurrency(expense.amount)}
+                </td>
+                <td style={{ ...tdStyle, textAlign: "center" }}>
+                  <div style={actionButtonsStyle}>
+                    <Button
+                      variant="secondary"
+                      size="small"
+                      onClick={() => handleEdit(expense)}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="small"
+                      onClick={() => handleDelete(expense)}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <Pagination
         currentPage={currentPage}

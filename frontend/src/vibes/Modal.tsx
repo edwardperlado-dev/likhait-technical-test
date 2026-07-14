@@ -2,7 +2,7 @@
  * Reusable Modal component
  */
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { COLORS } from "../constants/colors";
 
 interface ModalProps {
@@ -13,6 +13,9 @@ interface ModalProps {
   maxWidth?: string;
 }
 
+const FOCUSABLE_SELECTOR =
+  'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
 export function Modal({
   isOpen,
   onClose,
@@ -20,23 +23,70 @@ export function Modal({
   children,
   maxWidth = "500px",
 }: ModalProps) {
+  const titleId = React.useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+
+  // Keep the latest onClose reachable without putting it in the effect's
+  // deps — onClose is a fresh inline function at every call site, and
+  // re-running the effect on every parent render would re-trigger the
+  // initial-focus/previously-focused capture below while the modal is
+  // still open.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
+    const handleKeydown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
+        onCloseRef.current();
+        return;
+      }
+
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
     if (isOpen) {
-      document.addEventListener("keydown", handleEscape);
+      previouslyFocusedRef.current = document.activeElement as HTMLElement | null;
+      document.addEventListener("keydown", handleKeydown);
       document.body.style.overflow = "hidden";
+
+      // Prefer the first focusable element inside the modal's actual
+      // content over the header's close button, so a form modal opens
+      // with focus on its first field rather than requiring an extra Tab.
+      const contentFocusable = contentRef.current?.querySelectorAll<HTMLElement>(
+        FOCUSABLE_SELECTOR,
+      );
+      const dialogFocusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+        FOCUSABLE_SELECTOR,
+      );
+      (contentFocusable?.[0] ?? dialogFocusable?.[0])?.focus();
     }
 
     return () => {
-      document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("keydown", handleKeydown);
       document.body.style.overflow = "unset";
+      if (isOpen) {
+        previouslyFocusedRef.current?.focus();
+      }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -56,7 +106,6 @@ export function Modal({
   const modalStyle: React.CSSProperties = {
     backgroundColor: COLORS.background.main,
     borderRadius: "0.5rem",
-    padding: "1.5rem",
     maxWidth,
     width: "90%",
     maxHeight: "90vh",
@@ -89,16 +138,31 @@ export function Modal({
 
   return (
     <div style={overlayStyle} onClick={onClose}>
-      <div style={modalStyle} onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={dialogRef}
+        style={modalStyle}
+        className="modal-card"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+      >
         {title && (
           <div style={headerStyle}>
-            <h2 style={titleStyle}>{title}</h2>
-            <button style={closeButtonStyle} onClick={onClose}>
+            <h2 id={titleId} style={titleStyle}>
+              {title}
+            </h2>
+            <button
+              style={closeButtonStyle}
+              className="modal-close-btn"
+              onClick={onClose}
+              aria-label="Close"
+            >
               ×
             </button>
           </div>
         )}
-        {children}
+        <div ref={contentRef}>{children}</div>
       </div>
     </div>
   );

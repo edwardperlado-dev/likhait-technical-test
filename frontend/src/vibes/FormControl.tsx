@@ -9,7 +9,7 @@ interface FormControlProps {
   label?: string;
   error?: string;
   required?: boolean;
-  children: React.ReactNode;
+  children: React.ReactElement;
   fullWidth?: boolean;
 }
 
@@ -20,6 +20,12 @@ export function FormControl({
   children,
   fullWidth = false,
 }: FormControlProps) {
+  const generatedId = React.useId();
+  const childId = children.props.id ?? generatedId;
+  const control = label
+    ? React.cloneElement(children, { id: childId })
+    : children;
+
   const containerStyle: React.CSSProperties = {
     display: "flex",
     flexDirection: "column",
@@ -45,12 +51,12 @@ export function FormControl({
   return (
     <div style={containerStyle}>
       {label && (
-        <label style={labelStyle}>
+        <label htmlFor={childId} style={labelStyle}>
           {label}
           {required && <span style={{ color: COLORS.danger }}>*</span>}
         </label>
       )}
-      {children}
+      {control}
       {error && <span style={errorStyle}>{error}</span>}
     </div>
   );
