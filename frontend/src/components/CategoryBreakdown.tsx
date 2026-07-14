@@ -33,8 +33,8 @@ const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
   };
 
   const totalStyle: React.CSSProperties = {
-    padding: "16px 24px",
     display: "flex",
+    flexWrap: "wrap",
     alignItems: "center",
     gap: "12px",
     borderBottom: `1px solid ${COLORS.secondary.s04}`,
@@ -59,6 +59,8 @@ const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
     fontSize: "14px",
     color: COLORS.secondary.s07,
     marginLeft: "auto",
+    minWidth: 0,
+    textAlign: "right",
   };
 
   const toggleButtonStyle: React.CSSProperties = {
@@ -81,44 +83,20 @@ const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
   };
 
   const itemStyle: React.CSSProperties = {
-    padding: "16px 24px",
     display: "flex",
     alignItems: "center",
-    justifyContent: "space-between",
+    gap: "8px",
     background: COLORS.secondary.s01,
     borderRadius: "8px",
     marginBottom: "8px",
     transition: "all 0.2s",
   };
 
-  const itemInfoStyle: React.CSSProperties = {
-    display: "flex",
-    alignItems: "center",
-    gap: "16px",
-  };
-
-  const itemIconStyle: React.CSSProperties = {
-    fontSize: "32px",
-    width: "48px",
-    height: "48px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "white",
-    borderRadius: "10px",
-    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-  };
-
   const itemDetailsStyle: React.CSSProperties = {
     display: "flex",
     flexDirection: "column",
     gap: "4px",
-  };
-
-  const itemNameStyle: React.CSSProperties = {
-    fontSize: "18px",
-    fontWeight: 600,
-    color: COLORS.secondary.s10,
+    minWidth: 0,
   };
 
   const itemCountStyle: React.CSSProperties = {
@@ -126,16 +104,11 @@ const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
     color: COLORS.secondary.s07,
   };
 
-  const itemAmountStyle: React.CSSProperties = {
-    fontSize: "24px",
-    fontWeight: 700,
-    color: COLORS.secondary.s10,
-  };
-
   return (
     <div style={containerStyle}>
       <div
         style={totalStyle}
+        className="category-total"
         onClick={() => setIsCollapsed(!isCollapsed)}
         role="button"
         tabIndex={0}
@@ -151,18 +124,11 @@ const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
         <span style={totalCountStyle}>({totalCount} transactions)</span>
         <button
           style={toggleButtonStyle}
+          className="category-toggle-btn"
           aria-label={isCollapsed ? "Expand" : "Collapse"}
           onClick={(e) => {
             e.stopPropagation();
             setIsCollapsed(!isCollapsed);
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = COLORS.secondary.s04;
-            e.currentTarget.style.color = COLORS.secondary.s10;
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = COLORS.secondary.s03;
-            e.currentTarget.style.color = COLORS.secondary.s08;
           }}
         >
           <svg
@@ -186,31 +152,23 @@ const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
             <div
               key={category.category}
               style={itemStyle}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = COLORS.secondary.s02;
-                e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow =
-                  "0 4px 12px rgba(0, 0, 0, 0.1)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = COLORS.secondary.s01;
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "none";
-              }}
+              className="category-item"
             >
-              <div style={itemInfoStyle}>
-                <span style={itemIconStyle}>
-                  {CATEGORY_EMOJIS[category.category] || "📊"}
-                </span>
+              <span className="category-item-icon">
+                {CATEGORY_EMOJIS[category.category] || "📊"}
+              </span>
+              <div className="category-item-body">
                 <div style={itemDetailsStyle}>
-                  <div style={itemNameStyle}>{category.category}</div>
+                  <div className="category-item-name">{category.category}</div>
                   <div style={itemCountStyle}>
                     {category.count} transaction
                     {category.count !== 1 ? "s" : ""}
                   </div>
                 </div>
+                <div className="category-item-amount">
+                  {formatAmount(category.amount)}
+                </div>
               </div>
-              <div style={itemAmountStyle}>{formatAmount(category.amount)}</div>
             </div>
           ))}
         </div>

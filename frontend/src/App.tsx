@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import HistoryPage from "./pages/HistoryPage";
 import { COLORS } from "./constants/colors";
+import { ToastProvider } from "./vibes";
 
 function App() {
   const [currentPage, setCurrentPage] = useState("history");
@@ -15,7 +16,6 @@ function App() {
 
   const mainStyle: React.CSSProperties = {
     flex: 1,
-    marginLeft: isSidebarCollapsed ? "80px" : "360px",
     transition: "margin-left 0.3s ease",
   };
 
@@ -24,17 +24,22 @@ function App() {
   };
 
   return (
-    <div style={appStyle}>
-      <Sidebar
-        currentPage={currentPage}
-        onNavigate={setCurrentPage}
-        isCollapsed={isSidebarCollapsed}
-        onToggleCollapse={handleToggleSidebar}
-      />
-      <main style={mainStyle}>
-        {currentPage === "history" && <HistoryPage />}
-      </main>
-    </div>
+    <ToastProvider>
+      <div style={appStyle}>
+        <Sidebar
+          currentPage={currentPage}
+          onNavigate={setCurrentPage}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={handleToggleSidebar}
+        />
+        <main
+          style={mainStyle}
+          className={`app-main ${isSidebarCollapsed ? "app-main--collapsed" : ""}`}
+        >
+          {currentPage === "history" && <HistoryPage />}
+        </main>
+      </div>
+    </ToastProvider>
   );
 }
 

@@ -1,76 +1,40 @@
-import React from "react";
-import { COLORS } from "../constants/colors";
+/**
+ * Year filter dropdown
+ */
+
+import { SelectBox } from "../vibes";
 
 interface YearNavigationProps {
   currentYear: number;
   onYearChange: (year: number) => void;
+  /** Years to list in the dropdown. Falls back to a currentYear ± window if omitted. */
+  years?: number[];
 }
+
+const YEARS_BEFORE = 10;
+const YEARS_AFTER = 2;
 
 export function YearNavigation({
   currentYear,
   onYearChange,
+  years,
 }: YearNavigationProps) {
-  const containerStyle: React.CSSProperties = {
-    display: "flex",
-    alignItems: "center",
-    gap: "16px",
-  };
-
-  const buttonStyle: React.CSSProperties = {
-    width: "48px",
-    height: "48px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "white",
-    border: `1px solid ${COLORS.secondary.s04}`,
-    borderRadius: "8px",
-    cursor: "pointer",
-    fontSize: "18px",
-    color: COLORS.secondary.s08,
-    transition: "all 0.2s",
-  };
-
-  const yearStyle: React.CSSProperties = {
-    fontSize: "36px",
-    fontWeight: 700,
-    color: COLORS.secondary.s10,
-    minWidth: "120px",
-    textAlign: "center",
-  };
+  const yearOptions =
+    years && years.length > 0
+      ? Array.from(new Set([...years, currentYear])).sort((a, b) => a - b)
+      : Array.from(
+          { length: YEARS_BEFORE + YEARS_AFTER + 1 },
+          (_, i) => currentYear - YEARS_BEFORE + i,
+        );
 
   return (
-    <div style={containerStyle}>
-      <button
-        style={buttonStyle}
-        onClick={() => onYearChange(currentYear - 1)}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = COLORS.secondary.s02;
-          e.currentTarget.style.borderColor = COLORS.secondary.s05;
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = "white";
-          e.currentTarget.style.borderColor = COLORS.secondary.s04;
-        }}
-      >
-        ←
-      </button>
-      <div style={yearStyle}>{currentYear}</div>
-      <button
-        style={buttonStyle}
-        onClick={() => onYearChange(currentYear + 1)}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = COLORS.secondary.s02;
-          e.currentTarget.style.borderColor = COLORS.secondary.s05;
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = "white";
-          e.currentTarget.style.borderColor = COLORS.secondary.s04;
-        }}
-      >
-        →
-      </button>
-    </div>
+    <SelectBox
+      label="Year"
+      options={yearOptions.map((year) => ({ value: String(year), label: String(year) }))}
+      includeBlankOption={false}
+      value={String(currentYear)}
+      onChange={(e) => onYearChange(Number(e.target.value))}
+    />
   );
 }
 

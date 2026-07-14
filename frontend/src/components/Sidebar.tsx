@@ -15,7 +15,6 @@ const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
 }) => {
   const sidebarStyle: React.CSSProperties = {
-    width: isCollapsed ? "80px" : "360px",
     height: "100vh",
     background: `linear-gradient(180deg, ${COLORS.primary.p01} 0%, ${COLORS.primary.p02} 100%)`,
     display: "flex",
@@ -55,7 +54,6 @@ const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const logoTextStyle: React.CSSProperties = {
-    display: isCollapsed ? "none" : "flex",
     flexDirection: "column",
   };
 
@@ -76,7 +74,6 @@ const Sidebar: React.FC<SidebarProps> = ({
     alignItems: "center",
     justifyContent: "center",
     cursor: "pointer",
-
     transition: "background 0.2s",
     marginLeft: "16px",
   };
@@ -93,7 +90,6 @@ const Sidebar: React.FC<SidebarProps> = ({
     alignItems: "center",
     justifyContent: isCollapsed ? "center" : "flex-start",
     gap: "16px",
-    background: currentPage === "history" ? COLORS.primary.p03 : "transparent",
     border: "none",
     cursor: "pointer",
     fontSize: "18px",
@@ -103,21 +99,22 @@ const Sidebar: React.FC<SidebarProps> = ({
     transition: "background 0.2s",
   };
 
-  const navTextStyle: React.CSSProperties = {
-    display: isCollapsed ? "none" : "inline",
-  };
-
   return (
-    <aside style={sidebarStyle}>
+    <aside
+      style={sidebarStyle}
+      className={`sidebar ${isCollapsed ? "sidebar--collapsed" : ""}`}
+      data-collapsed={isCollapsed}
+    >
       <div style={headerStyle}>
         <div style={logoStyle}>
           <span style={logoIconStyle}>$</span>
-          <div style={logoTextStyle}>
+          <div style={logoTextStyle} className="sidebar-logo-text">
             <div style={logoTitleStyle}>Expense Tracker</div>
           </div>
         </div>
         <button
           style={toggleButtonStyle}
+          className="sidebar-toggle-btn"
           aria-label="Toggle sidebar"
           onClick={onToggleCollapse}
         >
@@ -141,17 +138,10 @@ const Sidebar: React.FC<SidebarProps> = ({
       <nav style={navStyle}>
         <button
           style={navItemStyle}
+          className="sidebar-nav-item"
+          data-active={currentPage === "history"}
+          aria-current={currentPage === "history" ? "page" : undefined}
           onClick={() => onNavigate?.("history")}
-          onMouseEnter={(e) => {
-            if (currentPage !== "history") {
-              e.currentTarget.style.background = COLORS.primary.p02;
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (currentPage !== "history") {
-              e.currentTarget.style.background = "transparent";
-            }
-          }}
         >
           <svg
             width="24"
@@ -166,7 +156,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             <line x1="8" y1="2" x2="8" y2="6" />
             <line x1="3" y1="10" x2="21" y2="10" />
           </svg>
-          <span style={navTextStyle}>History</span>
+          <span className="sidebar-nav-text">History</span>
         </button>
       </nav>
     </aside>

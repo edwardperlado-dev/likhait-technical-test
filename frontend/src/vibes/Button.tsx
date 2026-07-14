@@ -23,25 +23,21 @@ export function Button({
     switch (variant) {
       case "primary":
         return {
-          backgroundColor: COLORS.primary.p06,
           color: "white",
           border: "none",
         };
       case "secondary":
         return {
-          backgroundColor: COLORS.secondary.s02,
           color: COLORS.text.primary,
           border: `1px solid ${COLORS.border}`,
         };
       case "danger":
         return {
-          backgroundColor: COLORS.danger,
           color: "white",
           border: "none",
         };
       case "success":
         return {
-          backgroundColor: COLORS.success,
           color: "white",
           border: "none",
         };
@@ -75,7 +71,12 @@ export function Button({
   };
 
   return (
-    <button style={styles} disabled={disabled} {...props}>
+    <button
+      style={styles}
+      className={`vibes-btn vibes-btn--${variant}`}
+      disabled={disabled}
+      {...props}
+    >
       {children}
     </button>
   );
