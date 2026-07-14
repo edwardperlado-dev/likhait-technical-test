@@ -37,4 +37,9 @@ RSpec.describe Category, type: :model do
     category = Category.create!(name: "Groceries", icon: "🛒")
     expect(category.icon).to eq("🛒")
   end
+
+  it "is invalid with an icon longer than 10 characters" do
+    category = Category.new(name: "Groceries", icon: "x" * 11)
+    expect(category).not_to be_valid
+  end
 end

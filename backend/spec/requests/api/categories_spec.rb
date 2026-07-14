@@ -69,6 +69,16 @@ RSpec.describe "Api::Categories", type: :request do
         json = JSON.parse(response.body)
         expect(json["errors"]).to be_present
       end
+
+      it "with an icon longer than 10 characters" do
+        invalid_params = { category: { name: "Misc", icon: "x" * 11 } }
+
+        expect {
+          post "/api/categories", params: invalid_params, as: :json
+        }.not_to change(Category, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
     end
   end
 end

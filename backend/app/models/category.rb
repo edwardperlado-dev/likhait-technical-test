@@ -7,4 +7,5 @@ class Category < ApplicationRecord
   end
 
   validates :name, presence: true, length: { maximum: 100 }, uniqueness: { case_sensitive: false }
+  validates :icon, length: { maximum: 10 }
 end
