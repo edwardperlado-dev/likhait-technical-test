@@ -3,6 +3,8 @@ class Expense < ApplicationRecord
 
   belongs_to :category
 
+  validates :amount, numericality: { greater_than: 0 }
+  validates :description, presence: true
   validate :date_must_be_within_valid_range
 
   private

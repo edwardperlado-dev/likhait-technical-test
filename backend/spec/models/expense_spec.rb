@@ -29,4 +29,16 @@ RSpec.describe Expense, type: :model do
     expense = Expense.new(description: "Lunch", amount: 10.0, category: category, date: Date.new(1900, 1, 1))
     expect(expense).to be_valid
   end
+
+  it "is invalid when amount is not greater than zero" do
+    expense = Expense.new(description: "Lunch", amount: 0, category: category, date: Date.current)
+    expect(expense).not_to be_valid
+    expect(expense.errors[:amount]).to include("must be greater than 0")
+  end
+
+  it "is invalid when description is blank" do
+    expense = Expense.new(description: "", amount: 10.0, category: category, date: Date.current)
+    expect(expense).not_to be_valid
+    expect(expense.errors[:description]).to include("can't be blank")
+  end
 end
