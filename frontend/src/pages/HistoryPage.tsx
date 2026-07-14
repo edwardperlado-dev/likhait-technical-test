@@ -33,7 +33,7 @@ const HistoryPage: React.FC = () => {
 
   // Update URL when year or month changes
   const updateURL = (year: number, month: number) => {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(window.location.search);
     params.set("year", year.toString());
     params.set("month", month.toString());
     const newURL = `${window.location.pathname}?${params.toString()}`;
