@@ -4,6 +4,7 @@
 
 import React from "react";
 import { COLORS } from "../constants/colors";
+import { getUTCToday } from "../utils/expenseUtils";
 
 interface MonthNavigationProps {
   currentMonth: number;
@@ -31,9 +32,7 @@ export function MonthNavigation({
   currentYear,
   onMonthChange,
 }: MonthNavigationProps) {
-  const today = new Date();
-  const currentRealYear = today.getFullYear();
-  const currentRealMonth = today.getMonth() + 1;
+  const { year: currentRealYear, month: currentRealMonth } = getUTCToday();
 
   const isFutureMonth = (year: number, month: number) =>
     year > currentRealYear ||

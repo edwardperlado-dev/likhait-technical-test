@@ -1,6 +1,6 @@
 import React from "react";
 import { COLORS } from "../constants/colors";
-import { MIN_EXPENSE_YEAR } from "../utils/expenseUtils";
+import { MIN_EXPENSE_YEAR, getUTCToday } from "../utils/expenseUtils";
 
 interface YearNavigationProps {
   currentYear: number;
@@ -12,7 +12,7 @@ export function YearNavigation({
   onYearChange,
 }: YearNavigationProps) {
   const isPrevDisabled = currentYear <= MIN_EXPENSE_YEAR;
-  const isNextDisabled = currentYear >= new Date().getFullYear();
+  const isNextDisabled = currentYear >= getUTCToday().year;
 
   const containerStyle: React.CSSProperties = {
     display: "flex",
