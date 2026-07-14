@@ -28,6 +28,23 @@ export function formatDate(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+export const MIN_EXPENSE_YEAR = 1900;
+export const MIN_EXPENSE_DATE = `${MIN_EXPENSE_YEAR}-01-01`;
+
+/**
+ * Validate an expense date string (YYYY-MM-DD). Returns an error message, or undefined if valid.
+ */
+export function getDateError(dateValue: string): string | undefined {
+  if (!dateValue) return "Date is required";
+  if (dateValue > formatDate(new Date())) {
+    return "Date cannot be in the future. Please select today or a past date.";
+  }
+  if (dateValue < MIN_EXPENSE_DATE) {
+    return "Date cannot be before 1900.";
+  }
+  return undefined;
+}
+
 /**
  * Get days in month
  */

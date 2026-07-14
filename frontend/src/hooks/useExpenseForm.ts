@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 import { ExpenseFormData } from "../types";
-import { formatDate } from "../utils/expenseUtils";
+import { formatDate, getDateError } from "../utils/expenseUtils";
 
 interface UseExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
@@ -45,8 +45,9 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
       newErrors.category = "Category is required";
     }
 
-    if (!formData.date) {
-      newErrors.date = "Date is required";
+    const dateError = getDateError(formData.date);
+    if (dateError) {
+      newErrors.date = dateError;
     }
 
     setErrors(newErrors);
