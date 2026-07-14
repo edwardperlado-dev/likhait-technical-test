@@ -12,6 +12,18 @@ class Api::ExpensesController < ApplicationController
       expenses = expenses.where(created_at: start_date.beginning_of_day..end_date.end_of_day)
     end
 
+    if params[:page].present?
+      page = [ params[:page].to_i, 1 ].max
+      per_page = params[:per_page].present? ? params[:per_page].to_i.clamp(1, 100) : 25
+
+      total_count = expenses.count
+      expenses = expenses.offset((page - 1) * per_page).limit(per_page)
+
+      response.set_header("X-Total-Count", total_count.to_s)
+      response.set_header("X-Total-Pages", (total_count.to_f / per_page).ceil.to_s)
+      response.set_header("X-Page", page.to_s)
+    end
+
     render json: expenses.map { |expense| format_expense(expense) }
   end
 
