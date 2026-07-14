@@ -1,5 +1,6 @@
 import React from "react";
 import { COLORS } from "../constants/colors";
+import { MIN_EXPENSE_YEAR, getUTCToday } from "../utils/expenseUtils";
 
 interface YearNavigationProps {
   currentYear: number;
@@ -10,6 +11,9 @@ export function YearNavigation({
   currentYear,
   onYearChange,
 }: YearNavigationProps) {
+  const isPrevDisabled = currentYear <= MIN_EXPENSE_YEAR;
+  const isNextDisabled = currentYear >= getUTCToday().year;
+
   const containerStyle: React.CSSProperties = {
     display: "flex",
     alignItems: "center",
@@ -42,7 +46,13 @@ export function YearNavigation({
   return (
     <div style={containerStyle}>
       <button
-        style={buttonStyle}
+        style={{
+          ...buttonStyle,
+          opacity: isPrevDisabled ? 0.4 : 1,
+          cursor: isPrevDisabled ? "not-allowed" : "pointer",
+          pointerEvents: isPrevDisabled ? "none" : "auto",
+        }}
+        disabled={isPrevDisabled}
         onClick={() => onYearChange(currentYear - 1)}
         onMouseEnter={(e) => {
           e.currentTarget.style.background = COLORS.secondary.s02;
@@ -57,7 +67,13 @@ export function YearNavigation({
       </button>
       <div style={yearStyle}>{currentYear}</div>
       <button
-        style={buttonStyle}
+        style={{
+          ...buttonStyle,
+          opacity: isNextDisabled ? 0.4 : 1,
+          cursor: isNextDisabled ? "not-allowed" : "pointer",
+          pointerEvents: isNextDisabled ? "none" : "auto",
+        }}
+        disabled={isNextDisabled}
         onClick={() => onYearChange(currentYear + 1)}
         onMouseEnter={(e) => {
           e.currentTarget.style.background = COLORS.secondary.s02;
