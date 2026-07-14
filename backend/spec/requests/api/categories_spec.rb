@@ -22,4 +22,63 @@ RSpec.describe "Api::Categories", type: :request do
       expect(json.map { |c| c["name"] }).to eq([ "Food", "Supplies", "Transport" ])
     end
   end
+
+  describe "POST /api/categories" do
+    context "with valid parameters" do
+      let(:valid_params) { { category: { name: "Subscriptions", icon: "💳" } } }
+
+      it "creates a new category with the given icon" do
+        expect {
+          post "/api/categories", params: valid_params, as: :json
+        }.to change(Category, :count).by(1)
+
+        expect(response).to have_http_status(:created)
+        json = JSON.parse(response.body)
+        expect(json["name"]).to eq("Subscriptions")
+        expect(json["icon"]).to eq("💳")
+      end
+
+      it "defaults the icon when none is given" do
+        post "/api/categories", params: { category: { name: "Misc" } }, as: :json
+
+        json = JSON.parse(response.body)
+        expect(json["icon"]).to eq("📦")
+      end
+    end
+
+    context "with invalid parameters" do
+      it "with a blank name" do
+        invalid_params = { category: { name: "" } }
+
+        expect {
+          post "/api/categories", params: invalid_params, as: :json
+        }.not_to change(Category, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it "with a duplicate name (case-insensitive)" do
+        Category.create!(name: "Food")
+        invalid_params = { category: { name: "food" } }
+
+        expect {
+          post "/api/categories", params: invalid_params, as: :json
+        }.not_to change(Category, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        json = JSON.parse(response.body)
+        expect(json["errors"]).to be_present
+      end
+
+      it "with an icon longer than 10 characters" do
+        invalid_params = { category: { name: "Misc", icon: "x" * 11 } }
+
+        expect {
+          post "/api/categories", params: invalid_params, as: :json
+        }.not_to change(Category, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+    end
+  end
 end

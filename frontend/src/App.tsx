@@ -1,10 +1,16 @@
 import React, { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import HistoryPage from "./pages/HistoryPage";
+import CategoriesPage from "./pages/CategoriesPage";
 import { COLORS } from "./constants/colors";
 
+const getInitialPage = () => {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("page") || "history";
+};
+
 function App() {
-  const [currentPage, setCurrentPage] = useState("history");
+  const [currentPage, setCurrentPage] = useState(getInitialPage);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   const appStyle: React.CSSProperties = {
@@ -23,16 +29,25 @@ function App() {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
 
+  const handleNavigate = (page: string) => {
+    setCurrentPage(page);
+    const params = new URLSearchParams(window.location.search);
+    params.set("page", page);
+    const newURL = `${window.location.pathname}?${params.toString()}`;
+    window.history.pushState({}, "", newURL);
+  };
+
   return (
     <div style={appStyle}>
       <Sidebar
         currentPage={currentPage}
-        onNavigate={setCurrentPage}
+        onNavigate={handleNavigate}
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={handleToggleSidebar}
       />
       <main style={mainStyle}>
         {currentPage === "history" && <HistoryPage />}
+        {currentPage === "categories" && <CategoriesPage />}
       </main>
     </div>
   );
