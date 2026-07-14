@@ -7,6 +7,26 @@ import { Expense, ExpenseFormData } from "../types";
 const API_BASE_URL = "http://localhost:3000/api";
 
 /**
+ * Throw a descriptive error from a failed response, surfacing
+ * Rails' `{ errors: [...] }` validation payload when present.
+ */
+async function throwResponseError(
+  response: Response,
+  fallbackMessage: string,
+): Promise<never> {
+  let message = fallbackMessage;
+  try {
+    const body = await response.json();
+    if (Array.isArray(body?.errors) && body.errors.length > 0) {
+      message = body.errors.join(", ");
+    }
+  } catch {
+    // response body wasn't JSON; fall back to the default message
+  }
+  throw new Error(message);
+}
+
+/**
  * Fetch all expenses
  */
 export async function fetchExpenses(): Promise<Expense[]> {
@@ -70,7 +90,7 @@ export async function createExpense(data: ExpenseFormData): Promise<Expense> {
   });
 
   if (!response.ok) {
-    throw new Error("Failed to create expense");
+    await throwResponseError(response, "Failed to create expense");
   }
 
   return response.json();
@@ -92,7 +112,7 @@ export async function updateExpense(
   });
 
   if (!response.ok) {
-    throw new Error("Failed to update expense");
+    await throwResponseError(response, "Failed to update expense");
   }
 
   return response.json();
@@ -107,6 +127,6 @@ export async function deleteExpense(id: number): Promise<void> {
   });
 
   if (!response.ok) {
-    throw new Error("Failed to delete expense");
+    await throwResponseError(response, "Failed to delete expense");
   }
 }
